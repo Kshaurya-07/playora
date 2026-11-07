@@ -1,3 +1,15 @@
+# PlayOra Render Blueprint
+#
+# The app needs a persistent MySQL database. Render has no managed MySQL
+# offering (its managed databases are PostgreSQL, which is incompatible
+# with this app's mysql2 / Drizzle MySQL dialect), so MySQL runs as a
+# private service from the official mysql:8.0 image with a persistent disk.
+# NOTE: private services require a paid Render plan (starter or above);
+# the free plan cannot host one. If you stay on the free plan, provision
+# an external MySQL database instead and set DATABASE_URL in the dashboard.
+#
+# After the first deploy, apply the Drizzle migrations against the new
+# database (e.g. from a shell with DATABASE_URL set): npm run db:push
 services:
   - type: web
     name: playora
@@ -11,3 +23,41 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # Database connection, assembled from the MySQL service below.
+      # (DATABASE_URL is composed from these parts in server/_core/env.ts,
+      # so no credentials are ever hardcoded here.)
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: playora-mysql
+          property: host
+      - key: DB_PORT
+        fromService:
+          type: pserv
+          name: playora-mysql
+          property: port
+      - key: DB_USER
+        value: root
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: playora-mysql
+          envVarKey: MYSQL_ROOT_PASSWORD
+      - key: DB_NAME
+        value: playora
+  - type: pserv
+    name: playora-mysql
+    runtime: image
+    plan: starter
+    region: oregon
+    image:
+      url: mysql:8.0
+    disks:
+      - name: mysql-data
+        mountPath: /var/lib/mysql
+        sizeGB: 1
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_DATABASE
+        value: playora

@@ -36,15 +36,31 @@ describe("PlayOra Security & Crypto Session Engine", () => {
     expect(validation.errors).toHaveLength(0);
   });
 
-  it("gracefully runs startup environment validation in production mode without explicit JWT_SECRET", () => {
+  it("fails startup environment validation in production mode without explicit JWT_SECRET", () => {
     const originalNodeEnv = process.env.NODE_ENV;
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const originalSessionSecret = process.env.PLAYORA_SESSION_SECRET;
+    const originalEncryptionSecret = process.env.PLAYORA_ENCRYPTION_SECRET;
+    const originalSessionSecretAlt = process.env.SESSION_SECRET;
     try {
+      delete process.env.JWT_SECRET;
+      delete process.env.PLAYORA_SESSION_SECRET;
+      delete process.env.PLAYORA_ENCRYPTION_SECRET;
+      delete process.env.SESSION_SECRET;
       process.env.NODE_ENV = "production";
       const validation = validateStartupEnvironment();
-      expect(validation.isValid).toBe(true);
-      expect(validation.errors).toHaveLength(0);
+      expect(validation.isValid).toBe(false);
+      expect(validation.errors.length).toBeGreaterThan(0);
+      expect(validation.errors.join(" ")).toContain("JWT_SECRET");
     } finally {
       process.env.NODE_ENV = originalNodeEnv;
+      if (originalJwtSecret !== undefined) process.env.JWT_SECRET = originalJwtSecret;
+      if (originalSessionSecret !== undefined)
+        process.env.PLAYORA_SESSION_SECRET = originalSessionSecret;
+      if (originalEncryptionSecret !== undefined)
+        process.env.PLAYORA_ENCRYPTION_SECRET = originalEncryptionSecret;
+      if (originalSessionSecretAlt !== undefined)
+        process.env.SESSION_SECRET = originalSessionSecretAlt;
     }
   });
 

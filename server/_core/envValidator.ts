@@ -1,4 +1,4 @@
-import { ENV } from "./env";
+import { ENV, hasExplicitSessionSecret } from "./env";
 import * as db from "../db";
 
 export interface SystemDiagnosticsReport {
@@ -48,13 +48,20 @@ export function validateStartupEnvironment(): { isValid: boolean; errors: string
     );
   }
 
-  if (!process.env.JWT_SECRET && !process.env.PLAYORA_SESSION_SECRET && !process.env.PLAYORA_ENCRYPTION_SECRET) {
-    warnings.push(
-      "JWT_SECRET is not explicitly set in environment variables. PlayOra is operating with an auto-generated 256-bit runtime key. For session persistence across restarts, set JWT_SECRET in your platform dashboard."
-    );
+  if (!hasExplicitSessionSecret()) {
+    if (process.env.NODE_ENV === "production") {
+      errors.push(
+        "Missing required environment variable: JWT_SECRET (or PLAYORA_SESSION_SECRET) in production. " +
+          "Set it to a long random value in your hosting dashboard — sessions cannot survive restarts without one."
+      );
+    } else {
+      warnings.push(
+        "JWT_SECRET is not explicitly set in environment variables. PlayOra is operating with an auto-generated development key from .dev_secret. For session persistence across restarts, set JWT_SECRET in your environment."
+      );
+    }
   }
 
-  if (!process.env.DATABASE_URL) {
+  if (!ENV.databaseUrl) {
     warnings.push(
       "DATABASE_URL is not set. Operating in zero-dependency in-memory storage mode."
     );
@@ -68,7 +75,7 @@ export function validateStartupEnvironment(): { isValid: boolean; errors: string
 }
 
 export async function getSystemDiagnostics(): Promise<SystemDiagnosticsReport> {
-  const isDbConnected = Boolean(process.env.DATABASE_URL);
+  const isDbConnected = Boolean(ENV.databaseUrl);
   const activeRooms = await db.listActiveRooms();
 
   const hasGoogleClient = Boolean(ENV.googleClientId && ENV.googleClientId.trim().length > 0);

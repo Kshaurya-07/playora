@@ -35,9 +35,9 @@ export type ActiveRoomSummary = Room & { userJoinedBefore?: boolean };
 let _db: ReturnType<typeof drizzle> | null = null;
 
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  if (!_db && ENV.databaseUrl) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _db = drizzle(ENV.databaseUrl);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
@@ -49,15 +49,51 @@ export async function getDb() {
 /**
  * Secure password hashing for watch party room passwords.
  * Plaintext passwords must NEVER be saved or transmitted in plain text.
+ *
+ * Each password gets its own random 16-byte salt and is hashed with
+ * scrypt (a slow, memory-hard KDF). Stored format:
+ *   "scrypt$<salt hex>$<hash hex>"
+ * Legacy hashes (a bare 64-char hex string from the old single-SHA-256
+ * scheme with a hardcoded salt) are still accepted for verification so
+ * rooms created before this change keep working; new hashes always use
+ * scrypt. Re-save a room's password to upgrade it to the new format.
  */
+const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const SCRYPT_KEY_LENGTH = 64;
+const LEGACY_SALT = "playora_room_salt_2026";
+
 export function hashRoomPassword(password: string): string {
-  const salt = "playora_room_salt_2026";
-  return crypto.createHash("sha256").update(password + salt).digest("hex");
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, SCRYPT_KEY_LENGTH, SCRYPT_OPTIONS);
+  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
+}
+
+function verifyLegacyRoomPassword(password: string, hash: string): boolean {
+  const legacy = crypto.createHash("sha256").update(password + LEGACY_SALT).digest("hex");
+  const a = Buffer.from(legacy, "hex");
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export function verifyRoomPassword(password: string, hash?: string | null): boolean {
   if (!hash) return true; // Room has no password
-  return hashRoomPassword(password) === hash;
+  if (hash.startsWith("scrypt$")) {
+    const parts = hash.split("$");
+    if (parts.length !== 3) return false;
+    const [, saltHex, hashHex] = parts;
+    try {
+      const salt = Buffer.from(saltHex, "hex");
+      const expected = Buffer.from(hashHex, "hex");
+      if (salt.length !== 16 || expected.length !== SCRYPT_KEY_LENGTH) return false;
+      const actual = crypto.scryptSync(password, salt, SCRYPT_KEY_LENGTH, SCRYPT_OPTIONS);
+      return crypto.timingSafeEqual(actual, expected);
+    } catch {
+      return false;
+    }
+  }
+  // Legacy format: bare 64-char hex SHA-256 hash (pre-scrypt rooms).
+  if (/^[0-9a-f]{64}$/i.test(hash)) return verifyLegacyRoomPassword(password, hash);
+  return false;
 }
 
 /**

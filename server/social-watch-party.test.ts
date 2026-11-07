@@ -21,18 +21,26 @@ describe("PlayOra 2.0 — Social Watch Party & Real-Time Sync Engine", () => {
       expect(code1).not.toBe(code2);
     });
 
-    it("securely hashes and verifies room passwords with salted SHA-256", () => {
+    it("securely hashes and verifies room passwords with per-password scrypt salts", () => {
       const plainPassword = "SuperSecretParty2026!";
       const hash = db.hashRoomPassword(plainPassword);
 
       // Never stores or outputs raw password
       expect(hash).not.toContain(plainPassword);
-      expect(hash.length).toBe(64); // SHA-256 hex string
+      expect(hash.startsWith("scrypt$")).toBe(true);
+
+      // Each hash gets a fresh random salt, so two hashes differ
+      expect(db.hashRoomPassword(plainPassword)).not.toBe(hash);
 
       // Verification logic
       expect(db.verifyRoomPassword(plainPassword, hash)).toBe(true);
       expect(db.verifyRoomPassword("WrongPassword", hash)).toBe(false);
       expect(db.verifyRoomPassword("", hash)).toBe(false);
+
+      // Legacy SHA-256 hashes (pre-scrypt rooms) still verify
+      const legacyHash =
+        "9be6737d54a26e6b6257423371e8fea9fd41316981e24359547b863b15eb1963";
+      expect(db.verifyRoomPassword("test", legacyHash)).toBe(true);
 
       // Unprotected rooms
       expect(db.verifyRoomPassword("anything", null)).toBe(true);
