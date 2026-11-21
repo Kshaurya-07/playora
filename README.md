@@ -31,9 +31,11 @@ It combines shared playback control, live chat, WebRTC voice chat, floating reac
 ### Synchronised playback
 
 - **Sync engine:** Playback commands carry sequential numbers, so they are processed in monotonic order and out-of-order race conditions are reduced.
-- **Drift compensation:** Three tiers keep viewers aligned:
-  - Under 300 ms: small playback-rate adjustments, from 0.95x to 1.05x.
-  - 300 ms to 2 seconds: gentle seeking.
+- **Drift compensation:** Five tiers (Force Sync 2.0) keep viewers aligned to the authoritative timeline:
+  - Under 150 ms: treated as in sync, no correction.
+  - 150–400 ms: gentle playback-rate nudge, 1.03x when behind, 0.97x when ahead.
+  - 400 ms–1 second: strong playback-rate nudge, 1.08x when behind, 0.92x when ahead.
+  - 1–2 seconds: controlled seek to the authoritative position.
   - Over 2 seconds: hard snap-sync to the authoritative timeline.
 - **Reconnection recovery:** After a transient disconnection or network change, the client automatically catches up to the current timeline.
 
@@ -47,10 +49,10 @@ It combines shared playback control, live chat, WebRTC voice chat, floating reac
 
 ### Discovery, friends, and reactions
 
-- **World Discovery Hub (`/world`):** Public party listings by category — movies, music, anime, gaming, tech, and general — with active viewer counts, host information, and current media previews.
+- **World Discovery Hub (`/world`):** Public party listings across 11 categories — movies, series, anime, gaming, music, sports, watch along, tech & talks, chill hangout, podcasts, and comedy — with active viewer counts, host information, and current media previews.
 - **Friends (`/friends`) and profiles (`/profile`):** Send, accept, decline, and remove friend connections. See live presence — Online, Watching Party, or Offline — and join a friend's active party directly.
 - **Ghost mode:** Watch incognito without broadcasting presence to friends.
-- **Reactions:** More than 24 animated floating reactions across six categories: hype and love, laughter and joy, drama and shock, energy and celebration, mystery and speculation, and emotion and comfort.
+- **Reactions:** 24 animated floating reactions across four categories: hype and energy, laughter and fun, emotion and love, and celebration and vibes.
 
 ### Design
 
@@ -70,7 +72,7 @@ PlayOra detects a pasted URL and selects the matching playback adapter:
 | Kick | Assisted sync | KickAdapter |
 | OTT services | Companion sync | AssistedSyncAdapter |
 
-For OTT services, PlayOra uses a DRM-compliant synchronised clock with an "I'm Ready" check, rather than direct playback of protected content.
+For OTT services, PlayOra uses a DRM-compliant synchronised clock with an "I'm Ready" check, rather than direct playback of protected content. OTT services covered include Netflix, Prime Video, Disney+, JioHotstar, Max, Hulu, SonyLIV, ZEE5, and Crunchyroll.
 
 ## System Architecture
 
