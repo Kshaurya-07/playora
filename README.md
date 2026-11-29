@@ -177,10 +177,16 @@ npm run build
 
 ### Render
 
-The repository includes a `render.yaml` Blueprint. Deploying through Render configures the Node runtime, build command, and start command from that file, and generates a secure `JWT_SECRET`.
+The repository includes a `render.yaml` Blueprint. Deploying through Render configures the Node runtime, build command, and start command from that file, and generates a secure `JWT_SECRET`. The Blueprint also provisions MySQL as a private service (`mysql:8.0`) on the starter plan — private services require a paid Render plan, so on the free plan, provision an external MySQL database instead and set `DATABASE_URL` in the dashboard.
 
 - Build command: `npm install --legacy-peer-deps && npm run build`
 - Start command: `npm start`
+
+After the first deploy, apply the Drizzle migrations against the new database (for example, from a shell with `DATABASE_URL` set):
+
+```bash
+npm run db:push
+```
 
 ### Standalone deployment
 
