@@ -7,6 +7,7 @@ PlayOra is a social watch-party platform for friends and communities. Watch medi
 ## Table of Contents
 
 - [Overview](#overview)
+- [Live Demo](#live-demo)
 - [Features](#features)
 - [Supported Platforms](#supported-platforms)
 - [System Architecture](#system-architecture)
@@ -25,6 +26,12 @@ PlayOra is a social watch-party platform for friends and communities. Watch medi
 PlayOra 2.0 is a watch-party and real-time synchronisation platform for friends, communities, and audiences who want to stream media together.
 
 It combines shared playback control, live chat, WebRTC voice chat, floating reactions, social discovery, friend presence, and host controls in a single room-based experience.
+
+## Live Demo
+
+Try PlayOra live at https://playora-9vyz.onrender.com — create a room, share the code, and watch together.
+
+The hosted instance runs on Render's free tier, so the first load after a period of inactivity can take a moment while the service wakes up.
 
 ## Features
 
