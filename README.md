@@ -8,6 +8,7 @@ PlayOra is a social watch-party platform for friends and communities. Watch medi
 
 - [Overview](#overview)
 - [Live Demo](#live-demo)
+- [How It Works](#how-it-works)
 - [Features](#features)
 - [Supported Platforms](#supported-platforms)
 - [System Architecture](#system-architecture)
@@ -15,6 +16,7 @@ PlayOra is a social watch-party platform for friends and communities. Watch medi
 - [Diagnostics](#diagnostics)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
 - [Testing](#testing)
 - [Deployment](#deployment)
 - [Contributing](#contributing)
@@ -32,6 +34,15 @@ It combines shared playback control, live chat, WebRTC voice chat, floating reac
 Try PlayOra live at https://playora-9vyz.onrender.com — create a room, share the code, and watch together.
 
 The hosted instance runs on Render's free tier, so the first load after a period of inactivity can take a moment while the service wakes up.
+
+## How It Works
+
+1. **Create a room** and choose how people can join — open, password protected, or host approval.
+2. **Share the room code** (`PO-XXXXXX`) or the room link with your friends.
+3. **Paste a media URL** — PlayOra detects the platform and selects the matching playback adapter (see [Supported Platforms](#supported-platforms)).
+4. **Watch together** — playback stays synchronised for everyone in the room, with live chat, voice chat, and floating reactions alongside. The host keeps control of the shared timeline.
+
+Public parties can also be found through the World Discovery Hub (`/world`), and friends can join an active party directly from the friends page (`/friends`).
 
 ## Features
 
@@ -163,6 +174,16 @@ npm run dev
 
 Open http://localhost:3000 in your browser.
 
+## Project Structure
+
+```text
+client/       React frontend (pages, components, playback adapters)
+server/       Express + tRPC API, WebSocket real-time engine, and tests
+shared/       Shared constants, types, and watch-party logic
+drizzle/      Database schema and migrations (Drizzle ORM)
+render.yaml   Render Blueprint for deployment
+```
+
 ## Testing
 
 The repository includes a Vitest suite of 41 tests across 6 files:
@@ -210,7 +231,7 @@ Issues and pull requests are welcome. Please keep real-time, security, and playb
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file in the repository for details.
+This project is licensed under the MIT License, as declared in `package.json`.
 
 ## Author
 
