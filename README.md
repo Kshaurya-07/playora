@@ -31,7 +31,9 @@ It combines shared playback control, live chat, WebRTC voice chat, floating reac
 
 ## Live Demo
 
-Try PlayOra live at https://playora-9vyz.onrender.com — create a room, share the code, and watch together.
+> **Status (December 2026):** The hosted instance is temporarily unavailable. It runs on Render's free tier, and the free instance hours for December have been used up, so the service is suspended for the rest of the month. It is expected to resume automatically at the start of January 2027.
+
+Once it is back, PlayOra will be available at https://playora-9vyz.onrender.com — create a room, share the code, and watch together.
 
 The hosted instance runs on Render's free tier, so the first load after a period of inactivity can take a moment while the service wakes up.
 
